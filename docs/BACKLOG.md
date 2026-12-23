@@ -33,7 +33,8 @@ A ticket is **Done** only when every box is checked:
 - **Acceptance Criteria:**
   - **Given** a fresh clone with `.env` created from `.env.example` (and `.env` ignored by `.gitignore`), **When** I run `docker compose up --build`, **Then** PostgreSQL, `/server`, and `/client` start cleanly without errors and no secrets are committed.
   - **Given** the stack is running, **When** I send `GET /api/health`, **Then** I receive HTTP `200` with `{ status: "ok", db: "connected", timestamp }` (and HTTP `503` if Postgres is unreachable) with `helmet` security headers present.
-  - **Given** a PR is opened against `main`, **When** GitHub Actions runs, **Then** typecheck and lint/build checks execute and post pass/fail status to the configured Discord webhook.
+  - **Given** a PR is opened against `main`, **When** GitHub Actions runs, **Then** typecheck and lint/build checks execute cleanly.
+  - *(Optional / Stretch — never blocks core delivery)* **Given** a Discord webhook URL is configured, **When** GitHub Actions completes, **Then** CI posts pass/fail status to Discord.
 
 ### `CV-2` — Relational Schema, Versioned Migrations, Seed Script & Shared Zod Contracts
 - **Branch:** `feat/cv-2-schema-migrations-seed`
@@ -71,7 +72,9 @@ A ticket is **Done** only when every box is checked:
   - **Given** I add, edit, reorder, or delete a bullet in the interactive per-bullet editor, **When** I save, **Then** the updated bullet order persists for only the active variant.
   - **Given** I create or edit a project, **When** I attach skills from my inventory, **Then** `project_skills` join rows are saved and returned with the project.
 
-> **Milestone — Early Staging Deploy Check (After `CV-3`/`CV-4`):** Deploy the backend, frontend, and managed PostgreSQL to a free staging environment (e.g., Render / Railway / Fly.io), run migrations + seed against staging, and verify `GET /api/health` and Master CV CRUD over HTTPS before starting Epic 3. This catches CORS, env var, and build-pipeline issues early instead of at release week.
+> **Hard Priority Milestone — Early Staging Deploy (Target: Late January, right after `CV-3`/`CV-4`):** Deploy the backend, frontend, and managed PostgreSQL to a free staging environment (e.g., Render / Railway / Fly.io), run migrations + seed against staging, and verify `GET /api/health` and Master CV CRUD over HTTPS before starting Epic 3. Having a live HTTPS URL ready for the **Jan–Feb hiring window** is a non-negotiable priority; do not delay this milestone for optional polish items.
+>
+> **Core v1.0 Critical Path (Protected Scope):** Live staging deploy → Postgres migrations (`CV-2`) → `CV-5` matching engine → `CV-8` print-to-PDF → `CV-9` Playwright E2E + GitHub Actions CI → `CV-10` usability validation. Optional/stretch polish (Discord webhooks, drag-and-drop reordering) must never block any item on this critical path.
 
 ---
 
@@ -97,18 +100,19 @@ A ticket is **Done** only when every box is checked:
 
 ---
 
-## Epic 4: A4 Preview, Print-to-PDF, E2E & CI
+## Epic 4: A4 Preview, Print-to-PDF, E2E, CI & Product Validation
 
-### `CV-7` — 1-Page A4 Live Preview, Click-to-Edit, Drag-and-Drop & Light/Dark Mode
-- **Branch:** `feat/cv-7-a4-preview-dnd-theme`
+### `CV-7` — 1-Page A4 Live Preview, Click-to-Edit, Section Reordering & Light/Dark Mode
+- **Branch:** `feat/cv-7-a4-preview-reorder-theme`
 - **Size:** L (3–4 days)
-- **User Story:** As a candidate, I want an accurate live 1-page A4 preview with click-to-edit sections, drag-and-drop section reordering, a 1-page fit indicator, Normal/Compact spacing, and Light/Dark mode so that my CV always looks polished.
+- **User Story:** As a candidate, I want an accurate live 1-page A4 preview with click-to-edit sections, persistent section reordering, a 1-page fit indicator, Normal/Compact spacing, and Light/Dark mode so that my CV always looks polished.
 - **Acceptance Criteria:**
   - **Given** I view the CV preview, **When** it renders, **Then** it displays a centered uppercase name, pipe-separated (`|`) contact line, blue uppercase section headers, bulleted experience tasks, and bold uppercase skill categories with middle-dot (`·`) alphabetically sorted skills.
   - **Given** I click any section on the A4 preview, **When** clicked, **Then** the editor focuses/opens that exact section.
-  - **Given** I drag and drop a section header to reorder sections, **When** I reload the page, **Then** the new section order persists from PostgreSQL.
+  - **Given** I click **Move Up / Move Down** controls to reorder sections *(v1.0 baseline)*, **When** I reload the page, **Then** the new section order persists from PostgreSQL.
   - **Given** content exceeds 1 A4 page (297mm), **When** measured live, **Then** the fit indicator switches to a warning state; toggling **Compact** spacing reduces vertical spacing and re-evaluates fit immediately.
   - **Given** my OS or toggle is set to Dark Mode, **When** the UI updates, **Then** app chrome uses dark surfaces while the A4 paper sheet remains pure white.
+  - *(Optional / Stretch — never blocks `CV-8` or staging)* **Given** I drag and drop a section header to reorder sections, **When** I reload the page, **Then** the new section order persists from PostgreSQL.
 
 ### `CV-8` — Distraction-Free 1-Page View & Clean Print-to-PDF Export
 - **Branch:** `feat/cv-8-print-pdf-export`
@@ -118,11 +122,21 @@ A ticket is **Done** only when every box is checked:
   - **Given** I toggle **1-Page View**, **When** active, **Then** all editor sidebars/toolbars hide and the A4 sheet centers cleanly for proofreading.
   - **Given** I click **Export PDF** (`window.print()`), **When** print styles apply (`@media print` + `@page { margin: 0 }`), **Then** only the A4 CV sheet renders at exact A4 dimensions with no UI buttons, shadows, or browser date/title/URL headers/footers.
 
-### `CV-9` — Playwright E2E Suite, Full CI Pipeline, Discord Alerts & Release Polish
+### `CV-9` — Playwright E2E Suite, Full CI Pipeline & Release Polish
 - **Branch:** `feat/cv-9-e2e-ci-polish`
 - **Size:** M (2–3 days)
-- **User Story:** As a DevOps-minded engineer, I want automated Playwright E2E tests running against a live containerized stack in GitHub Actions with Discord notifications so that regressions are caught before every merge.
+- **User Story:** As a DevOps-minded engineer, I want automated Playwright E2E tests running against a live containerized stack in GitHub Actions so that regressions are caught before every merge.
 - **Acceptance Criteria:**
   - **Given** a PR is opened or updated on `main`, **When** GitHub Actions runs, **Then** it executes typecheck, unit tests, Postgres integration tests, and Playwright E2E tests (covering Master CV edit, job ad scan, variant switch, section reorder, and PDF print layout check).
-  - **Given** CI finishes (pass or fail) or a PR is opened/merged, **When** the workflow completes, **Then** a concise notification is sent to the Discord webhook.
   - **Given** a clean checkout, **When** someone follows `README.md` and `docs/RUNBOOK.md`, **Then** the entire stack boots, seeds, and passes all test suites without manual fixes.
+  - *(Optional / Stretch — never blocks release)* **Given** CI finishes (pass or fail) or a PR is opened/merged, **When** the workflow completes, **Then** a concise notification is sent to the configured Discord webhook.
+
+### `CV-10` — Product Validation & Real-User Usability Testing (v1.0 Release Milestone)
+- **Branch:** `feat/cv-10-usability-validation`
+- **Size:** S (1–2 days)
+- **Timing:** Run as soon as `CV-6` (Job Ad Scanner) and `CV-8` (Print-to-PDF Export) are live on staging, and finalize as part of the v1.0 release milestone.
+- **User Story:** As a Product Manager / Product Owner, I want to run lightweight usability tests with 3–5 real students/job seekers pasting a real job ad and exporting a 1-page CV so that I can validate the `< 2 minutes` North Star target and ship evidence-backed UX improvements.
+- **Acceptance Criteria:**
+  - **Given** `CV-6` and `CV-8` are deployed on staging, **When** 3–5 fellow students or job seekers complete the end-to-end flow (paste a real job ad → tailor skills/projects/variants → export a 1-page PDF), **Then** each session's actual time-to-tailor, completion outcome, and observed friction points are recorded in `docs/USER_FEEDBACK.md`.
+  - **Given** the completed sessions in `docs/USER_FEEDBACK.md`, **When** results are synthesized, **Then** the document compares actual median/average time-to-tailor against the `< 2 minutes` North Star target and ranks the top friction points observed.
+  - **Given** the top observed friction points, **When** prioritized for v1.0 polish, **Then** at least 1–2 concrete product/UX improvements are implemented, verified (with tests where applicable), and documented in `docs/USER_FEEDBACK.md` with before/after rationale.

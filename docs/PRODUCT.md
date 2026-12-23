@@ -53,7 +53,7 @@ Job seekers applying across adjacent roles (e.g., Software Developer, DevOps Eng
   - Bold uppercase skill categories with middle-dot (`·`) alphabetically sorted skills.
 - **Direct Manipulation:**
   - **Click-to-edit** sections directly on the preview (focuses/opens the corresponding editor panel).
-  - **Drag-and-drop section reordering** persisted to the database.
+  - **Section reordering** persisted to PostgreSQL via simple **Move Up / Move Down** buttons as the v1.0 baseline *(drag-and-drop reordering is an optional stretch enhancement)*.
 - **1-Page Fit Control:**
   - **Live 1-page A4 fit indicator** (warns when content overflows 297mm / 1 page).
   - **Normal / Compact spacing toggle** to tighten vertical rhythm cleanly when near the limit.
@@ -64,6 +64,7 @@ Job seekers applying across adjacent roles (e.g., Software Developer, DevOps Eng
 ---
 
 ## 4. Explicitly Out of Scope for v1.0 (Planned v1.1+)
+*(See `docs/DECISIONS.md` → **ADR-005** for the full prioritization and scope-cut rationale protecting time-to-ship and deterministic accuracy.)*
 - Multi-user authentication & Google OAuth (v1.0 runs as a single-user local/self-hosted workspace, with schema designed to add `user_id` cleanly later).
 - Importing existing PDF/DOCX resumes via parser.
 - Optional LLM rewrite / bullet-polishing pass.
@@ -74,9 +75,10 @@ Job seekers applying across adjacent roles (e.g., Software Developer, DevOps Eng
 
 ## 5. Success Metrics & Guardrails
 
-| Type | Metric | Target (v1.0) |
-|---|---|---|
-| **North Star** | Time to tailor a CV for a new job ad and export a 1-page PDF | **< 2 minutes** end-to-end |
-| **Accuracy** | False-positive rate on boundary-sensitive skill matching (`Java`/`JavaScript`, `C`/`C++`) | **0%** across test suite |
-| **Guardrail (Reliability)** | Exported PDF fits cleanly on 1 A4 page with no browser chrome when fit indicator is green | **100%** verified in Chromium print preview / Playwright |
-| **Guardrail (Data Integrity)** | Duplicate skills created or canonical names mutated during job-ad scans | **0** occurrences |
+| Type | Metric | Target (v1.0) | Validation Method |
+|---|---|---|---|
+| **North Star** | Time to tailor a CV for a new job ad and export a 1-page PDF | **< 2 minutes** end-to-end | Timed across 3–5 real usability tests on staging (`CV-10`, logged in `docs/USER_FEEDBACK.md`) |
+| **Product Validation** | Real-user usability tests completed with concrete feedback incorporated | **3–5 users** + **1–2 shipped improvements** | Moderated sessions with fellow students/job seekers (`docs/USER_FEEDBACK.md`) |
+| **Accuracy** | False-positive rate on boundary-sensitive skill matching (`Java`/`JavaScript`, `C`/`C++`) | **0%** across test suite | Automated unit & integration tests (`CV-5`) |
+| **Guardrail (Reliability)** | Exported PDF fits cleanly on 1 A4 page with no browser chrome when fit indicator is green | **100%** verified in Chromium print preview / Playwright | Playwright E2E print-layout check (`CV-8`, `CV-9`) |
+| **Guardrail (Data Integrity)** | Duplicate skills created or canonical names mutated during job-ad scans | **0** occurrences | PostgreSQL constraints + integration tests (`CV-2`, `CV-5`) |
