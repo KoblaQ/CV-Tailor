@@ -39,7 +39,8 @@
 - **Real Job Ad Used:** [Role title / company type, e.g., "Junior Full-Stack Developer — SaaS"]
 - **Time-to-Tailor (Paste → PDF Export):** [e.g., 1m 42s] *(vs. < 2m target)*
 - **Completed Without Help?** [Yes / With hint]
-- **1-Page PDF Clean?** [Yes / Overflow / Browser header issue]
+- **Matching Errors Observed?** [None / List any false positives or missed matches]
+- **1-Page PDF Clean & Met Expectations?** [Yes / Overflow / Browser header issue / Layout feedback]
 - **Observed Friction Points:**
   - 
 - **Notable Quote / Takeaway:**

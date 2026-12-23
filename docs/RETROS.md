@@ -8,7 +8,7 @@ Run a **5-minute retro** at the end of every 1-week sprint. Keep it honest, spec
 ```markdown
 ## Sprint X — [YYYY-MM-DD to YYYY-MM-DD]
 **Tickets Completed:** `CV-?`
-**Hours Spent:** ~X hrs
+**Estimated vs. Actual Hours:** ~X hrs est / ~Y hrs actual
 
 ### What went well?
 - 
