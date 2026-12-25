@@ -1,0 +1,33 @@
+{
+  "name": "cv-tailor",
+  "version": "1.0.0",
+  "description": "A job-tailored CV builder where you maintain **one structured Master CV** and paste any job advertisement to match skills (with ATS spelling aliases), switch role-specific experience variants (`dev`, `pm`, `qa`), rank relevant projects automatically, and export a clean **1-page A4 PDF**.",
+  "private": true,
+  "directories": {
+    "doc": "docs"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "test": "npm test -w @cv-tailor/server",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KoblaQ/CV-Tailor.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/KoblaQ/CV-Tailor/issues"
+  },
+  "homepage": "https://github.com/KoblaQ/CV-Tailor#readme",
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
