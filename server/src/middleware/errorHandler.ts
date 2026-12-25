@@ -39,7 +39,7 @@ export function errorHandler(
     )
   }
 
-  // Malformed JSON (err instanceof SyntaxError && isRecord(err) && err.status === 400)
+  // Malformed JSON
   if (err instanceof SyntaxError && isRecord(err) && err.status === 400) {
     return sendError(res, 400, 'INVALID_JSON', 'Malformed JSON body')
   }
